@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hopsnap has moved</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hopsnapgame.com/">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #5cc3e0; color: #10264f; font: 600 18px/1.4 "Comic Sans MS", system-ui, sans-serif; text-align: center; }
+  main { padding: 24px; }
+  h1 { margin: 0 0 8px; font-size: 32px; }
+  a { color: #10264f; font-weight: 800; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hopsnap has a new home!</h1>
+  <p>Taking your frogs and coins to <a id="go" href="https://hopsnapgame.com/">hopsnapgame.com</a>…</p>
+</main>
+<script>
+// Big Hop is now Hopsnap at hopsnapgame.com. Browsers keep saves per address, so this page, at the old
+// address, sends the save along in the link's #move= part. That part never goes to any server, and the new
+// page removes it from the address bar as soon as it has read it.
+(function () {
+  var TARGET = 'https://hopsnapgame.com/';
+  var path = location.pathname.replace(/^\/big-hop\/?/, '');
+  if (path === 'index.html') path = '';
+  var url = TARGET + path, data = null;
+  try { data = localStorage.getItem('big-hop-v1'); } catch (e) {}
+  if (data && !path) {
+    try { url += '#move=' + btoa(unescape(encodeURIComponent(data))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) {}
+  }
+  document.getElementById('go').href = url;
+  var done = function () { location.replace(url); };
+  // Turn off the old offline copy so this address doesn't keep opening the old game.
+  var jobs = [];
+  try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); })); } catch (e) {}
+  try { if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); })); } catch (e) {}
+  Promise.all(jobs).then(done, done);
+  setTimeout(done, 1500);
+})();
+</script>
+</body>
+</html>
